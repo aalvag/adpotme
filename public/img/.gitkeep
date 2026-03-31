@@ -1,0 +1,2 @@
+// Este archivo existe para que Git trackee la carpeta public/img
+// Las imágenes de mascotas subidas por multer se guardan aquí

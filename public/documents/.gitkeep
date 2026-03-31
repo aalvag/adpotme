@@ -1,0 +1,2 @@
+// Este archivo existe para que Git trackee la carpeta public/documents
+// Multer guardará los documentos subidos por los usuarios aquí

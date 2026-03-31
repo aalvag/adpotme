@@ -1,0 +1,248 @@
+paths:
+  /api/users/:
+    get:
+      summary: Obtener todos los usuarios
+      tags:
+        - Usuarios
+      responses:
+        "200":
+          description: Todos los usuarios fueron obtenidos correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#components/schemas/User'
+        "401":
+          description: Error por falta de permisos
+        "500":
+          description: Error interno del servidor
+  /api/users/{uid}:
+    get:
+      summary: Obtener un usuario por el id
+      tags:
+        - Usuarios
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          description: uid es el id del usuario que desea obtener
+          schema:
+            $type: string
+      responses:
+        "200":
+          description: Se obtuvo el usuario correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#components/schemas/User'
+        "500":
+          description: Error interno del servidor
+    put:
+      summary: Actualizar el usuario por el id
+      tags:
+        - Usuarios
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          description: uid es el id del usuario que desea actualizar
+          schema:
+            $type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#components/requestBodies/updateUser'
+      responses:
+        "200":
+          description: Se actualizo el usuario correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#components/schemas/User'
+        "500":
+          description: Error interno del servidor
+    delete:
+      summary: eliminar un usuario por id
+      tags:
+        - Usuarios
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          description: uid es el id del usuario que desea eliminar
+          schema:
+            $type: string
+      responses:
+        "200":
+          description: Se elimino el usuario correctamente
+        "500":
+          description: Error interno del servidor
+
+# ==========================================
+# PRÁCTICA INTEGRADORA - PARTE 4
+# ==========================================
+# ENDPOINT DOCUMENTOS - Swagger
+# ==========================================
+# Documentación del nuevo endpoint para subir documentos.
+# Se usa multipart/form-data porque se suben archivos.
+# ==========================================
+  /api/users/{uid}/documents:
+    post:
+      summary: Subir documentos al usuario
+      tags:
+        - Usuarios
+      description: >
+        Permite subir uno o múltiples documentos y actualizar
+        el atributo "documents" del usuario. Los archivos se
+        guardan en la carpeta public/documents/.
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          description: ID del usuario que sube los documentos
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                document:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Uno o múltiples archivos a subir
+      responses:
+        "200":
+          description: Documentos subidos correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Documents uploaded successfully
+                  payload:
+                    type: array
+                    items:
+                      $ref: '#components/schemas/Document'
+        "400":
+          description: No se subieron archivos
+        "404":
+          description: Usuario no encontrado
+        "500":
+          description: Error interno del servidor
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        _id:
+          type: ObjectId
+          description: id del usuario autogenerado por la base de datos
+        first_name:
+          type: string
+          description: nombre del usuario
+        last_name:
+          type: string
+          description: apellido del usuario
+        email:
+          type: string
+          description: correo del usuario, campo unico
+        password:
+          type: string
+          description: contraseña del usuario hasheada
+        role:
+          type: string
+          description: rol del usuario (user/admin)
+          default: user
+        pets:
+          type: array
+          items:
+            type: object
+            properties:
+              _id:
+                type: string
+          description: array de mascotas adoptadas
+        documents:
+          type: array
+          items:
+            $ref: '#components/schemas/Document'
+          description: array de documentos subidos por el usuario
+        last_connection:
+          type: string
+          format: date-time
+          description: última fecha/hora de login o logout del usuario
+      example:
+        _id: ObjectId('ahjg7862jahsgd871263')
+        first_name: pepe
+        last_name: suarez
+        email: pepe@gmail.com
+        password: $jkasd981273kjahsd8912
+        role: user
+        pets: []
+        documents:
+          - name: DNI
+            reference: documents/1671549990926-dni.pdf
+        last_connection: "2024-01-15T14:30:00.000Z"
+
+    # ==========================================
+    # PRÁCTICA INTEGRADORA - PARTE 4
+    # ==========================================
+    # Schema para Document
+    # ==========================================
+    # Cada documento tiene:
+    #   - name: nombre del documento (ej: "DNI", "Comprobante")
+    #   - reference: ruta relativa al archivo guardado
+    # ==========================================
+    Document:
+      type: object
+      properties:
+        name:
+          type: string
+          description: nombre del documento
+          example: DNI
+        reference:
+          type: string
+          description: ruta/ruta relativa al archivo subido
+          example: documents/1671549990926-dni.pdf
+
+  requestBodies:
+    updateUser:
+      type: object
+      properties:
+        first_name:
+          type: string
+          description: nombre del usuario
+        last_name:
+          type: string
+          description: apellido del usuario
+        email:
+          type: string
+          description: correo del usuario, campo unico
+        password:
+          type: string
+          description: contraseña del usuario
+      example:
+        first_name: pepe
+        last_name: suarez
+        email: pepe@gmail.com
+        password: "1234"

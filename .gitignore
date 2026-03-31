@@ -1,0 +1,15 @@
+node_modules
+
+# ==========================================
+# PRÁCTICA INTEGRADORA - PARTE 4
+# ==========================================
+# Variables de entorno (datos sensibles)
+# ==========================================
+.env
+
+# Archivos subidos por usuarios (multer)
+# No trackear imágenes y documentos subidos
+public/img/*
+!public/img/.gitkeep
+public/documents/*
+!public/documents/.gitkeep

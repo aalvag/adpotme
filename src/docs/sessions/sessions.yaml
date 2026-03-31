@@ -1,0 +1,145 @@
+paths:
+  /api/sessions/register:
+    post:
+      summary: Registro de un usuario
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#components/requestBodies/registerUser"
+      responses:
+        "200":
+          description: Usuario registrado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  payload:
+                    type: string
+                    description: ID del usuario creado
+        "400":
+          description: Datos incompletos o email ya registrado
+        "500":
+          description: Error interno del servidor
+
+  /api/sessions/login:
+    post:
+      summary: Login de un usuario
+      tags:
+        - Authentication
+      description: >
+        Autentica al usuario y devuelve una cookie de sesión
+        (coderCookie) con un token JWT válido por 1 hora.
+        También actualiza el campo last_connection del usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#components/requestBodies/loginUser"
+      responses:
+        "200":
+          description: Login exitoso, cookie seteada
+          headers:
+            Set-Cookie:
+              description: Cookie de sesión (coderCookie)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Logged in
+        "400":
+          description: Credenciales incorrectas o datos incompletos
+        "404":
+          description: Usuario no encontrado
+        "500":
+          description: Error interno del servidor
+
+# ==========================================
+# PRÁCTICA INTEGRADORA - PARTE 4
+# ==========================================
+# ENDPOINT LOGOUT - Swagger
+# ==========================================
+  /api/sessions/logout:
+    post:
+      summary: Logout de un usuario
+      tags:
+        - Authentication
+      description: >
+        Cierra la sesión del usuario. Actualiza el campo
+        last_connection y limpia la cookie de autenticación.
+      responses:
+        "200":
+          description: Logout exitoso, cookie eliminada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Logged out
+        "500":
+          description: Error interno del servidor
+
+components:
+  requestBodies:
+    registerUser:
+      type: object
+      required:
+        - first_name
+        - last_name
+        - email
+        - password
+      properties:
+        first_name:
+          type: string
+          description: nombre del usuario
+        last_name:
+          type: string
+          description: apellido del usuario
+        email:
+          type: string
+          description: correo del usuario (único)
+        password:
+          type: string
+          description: contraseña del usuario
+      example:
+        first_name: pepe
+        last_name: suarez
+        email: pepe@gmail.com
+        password: "1234"
+
+    loginUser:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          description: correo del usuario
+        password:
+          type: string
+          description: contraseña del usuario
+      example:
+        email: pepe@gmail.com
+        password: "1234"
